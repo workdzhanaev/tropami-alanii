@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="result-card">
+  <div class="trophy">🏔️</div>
+  <div class="eyebrow">ALANIA QUEST · FINISH</div>
+  <h1>{{ t.finish }}</h1>
+  <p>{{ t.result }}</p>
+  <div class="final-score">{{ score }}<span> / {{ total }}</span></div>
+  <p class="result-note">
+    {% if score == total %}
+      {{ 'Безупречно! Ты прошёл все испытания.' if lang == 'ru' else 'Хорз! Æппæт фæндæгтæ дæ фæцæй.' }}
+    {% elif score >= 30 %}
+      {{ 'Отличный результат! Продолжай изучать осетинские слова.' if lang == 'ru' else 'Хорз результат! Осетион дзырдтæ райсын кæн.' }}
+    {% else %}
+      {{ 'Хорошее начало. Попробуй ещё раз и запомни новые слова.' if lang == 'ru' else 'Хорз райсом. Нæуæгæй хъаз æмæ дзырдтæ зонын кæн.' }}
+    {% endif %}
+  </p>
+  <form action="{{ url_for('restart') }}" method="post">
+    <button class="primary-button" type="submit">{{ t.restart }} <span>↻</span></button>
+  </form>
+</section>
+{% endblock %}
