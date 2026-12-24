@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="{{ 'ru' if lang == 'ru' else 'os' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t.title }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('index', lang=lang) }}"><span class="brand-mark">✦</span> ALANIA QUEST</a>
+      <div class="language-switch">
+        <span>{{ t.language }}:</span>
+        <a class="{{ 'selected' if lang == 'ru' else '' }}" href="{{ url_for(request.endpoint or 'index', lang='ru') }}">РУ</a>
+        <a class="{{ 'selected' if lang == 'os' else '' }}" href="{{ url_for(request.endpoint or 'index', lang='os') }}">ИР</a>
+      </div>
+    </header>
+    <main>{% block content %}{% endblock %}</main>
+    <footer>{{ t.footer }}</footer>
+  </div>
+</body>
+</html>
