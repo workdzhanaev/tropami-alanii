@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">NORTH CAUCASUS · LANGUAGE ADVENTURE</div>
+    <h1>{{ t.title }}</h1>
+    <p class="subtitle">{{ t.subtitle }}</p>
+    <div class="hero-tags"><span>⛰ 5 {{ 'остановок' if lang == 'ru' else 'фæндæгты' }}</span><span>✦ 50 {{ 'баллов' if lang == 'ru' else 'баллы' }}</span><span>◉ RU / IR</span></div>
+  </div>
+  <div class="mountain-art" aria-hidden="true">
+    <div class="sun"></div><div class="peak peak-back"></div><div class="peak peak-mid"></div><div class="peak peak-front"></div>
+    <div class="trail"></div>
+  </div>
+</section>
+<section class="intro-card">
+  <div class="intro-icon">🧭</div>
+  <div><h2>{{ t.rules_title }}</h2><p>{{ t.rules }}</p></div>
+</section>
+<form action="{{ url_for('start') }}" method="post" class="start-form">
+  <input type="hidden" name="lang" value="{{ lang }}">
+  <button class="primary-button" type="submit">{{ t.start }} <span>→</span></button>
+</form>
+{% endblock %}
