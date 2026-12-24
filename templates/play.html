@@ -1,25 +1,47 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="game-topline">
-  <span class="eyebrow">{{ t.progress }} {{ question_index + 1 }} {{ t.of }} {{ total }}</span>
-  <span class="score-pill">✦ {{ t.points }}: {{ score }}</span>
-</div>
-<div class="progress-track"><div class="progress-fill" style="width: {{ ((question_index + 1) / total) * 100 }}%"></div></div>
-<section class="question-card">
-  <div class="location-label">⌖ {{ question.place[lang] }}</div>
-  <div class="question-number">0{{ question_index + 1 }}</div>
-  <h1>{{ question.question[lang] }}</h1>
-  <form action="{{ url_for('answer') }}" method="post">
-    <div class="options">
-      {% for option in question.options %}
-      <label class="option">
-        <input type="radio" name="option" value="{{ loop.index0 }}" required>
-        <span class="option-letter">{{ ["A", "B", "C", "D"][loop.index0] }}</span>
-        <span>{{ option[lang] }}</span>
-      </label>
-      {% endfor %}
+{% set answered = q.selected != none %}
+{% set hit = q.selected == q.target %}
+<div class="stage">
+  <div class="game-topline">
+    <a class="back" href="{{ url_for('index') }}">{{ icon('back') }} {{ names[s.active] }}</a>
+    <span>{{ tr('Остановка','Фарста') }} <b>{{ g.index + 1 }}</b> / {{ total }}</span>
+    <strong class="score">{{ mark() }} {{ g.correct * 10 }}</strong>
+  </div>
+  <progress max="{{ total }}" value="{{ g.index + 1 }}" aria-label="{{ tr('Прогресс','Фæндаг') }}"></progress>
+  <section class="question-card">
+    <div class="question scene">
+      <h1>{% if q.source == 0 %}{{ tr('Как по-русски','Уырыссагау куыд у') }}{% else %}{{ tr('Как по-осетински','Иронау куыд у') }}{% endif %}
+        <strong lang="{{ 'os' if not q.source else 'ru' }}">{{ items[q.target][q.source] }}?</strong>
+      </h1>
     </div>
-    <button class="primary-button" type="submit">{{ t.answer }} <span>→</span></button>
-  </form>
-</section>
+    <form action="{{ url_for('answer') }}" method="post">
+      {{ tokens() }}
+      <div class="options">
+      {% for i in q.options %}
+        <button name="option" value="{{ loop.index0 }}" formaction="{{ url_for('answer') }}"
+          {% if answered or i in q.hidden %}disabled{% endif %}
+          class="option {% if i in q.hidden %}eliminated{% elif answered and i == q.target %}right{% elif i == q.selected %}wrong{% endif %}">
+          <span class="option-letter">{{ 'ABCD'[loop.index0] }}</span>
+          <span lang="{{ 'ru' if not q.source else 'os' }}">{{ items[i][1-q.source] | capitalize }}</span>
+          {% if answered and i == q.target %}{{ icon('check') }}{% elif i == q.selected %}{{ icon('x') }}{% endif %}
+        </button>
+      {% endfor %}
+      </div>
+      <div class="actions">
+      {% if answered %}
+        <div class="answer-word" role="status">
+          <strong>{{ tr('Верно!','Раст!') if hit else tr('Перевод','Тæлмац') if q.selected == -1 else tr('Неверно','Раст нæу') }}</strong>
+          {{ items[q.target][0]|capitalize }} — {{ items[q.target][1] }}
+        </div>
+        <button class="primary-button" formaction="{{ url_for('next_question') }}">{{ tr('Дальше','Дарддæр') if g.index+1 < total else tr('Результат','Результат') }} {{ icon('arrow') }}</button>
+      {% else %}
+        <button class="hint" formaction="{{ url_for('hint') }}" {% if q.hidden %}disabled{% endif %}>
+          {{ icon('hint') }} {{ '50 / 50' if q.hidden else tr('Подсказка','Æххуыс') }}</button>
+        <button class="skip" formaction="{{ url_for('answer') }}" name="option" value="-1">{{ tr('Пропустить','Фæуадз') }} {{ icon('arrow') }}</button>
+      {% endif %}
+      </div>
+    </form>
+  </section>
+</div>
 {% endblock %}

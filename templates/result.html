@@ -1,22 +1,40 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="result-card">
-  <div class="trophy">🏔️</div>
-  <div class="eyebrow">ALANIA QUEST · FINISH</div>
-  <h1>{{ t.finish }}</h1>
-  <p>{{ t.result }}</p>
-  <div class="final-score">{{ score }}<span> / {{ total }}</span></div>
-  <p class="result-note">
-    {% if score == total %}
-      {{ 'Безупречно! Ты прошёл все испытания.' if lang == 'ru' else 'Хорз! Æппæт фæндæгтæ дæ фæцæй.' }}
-    {% elif score >= 30 %}
-      {{ 'Отличный результат! Продолжай изучать осетинские слова.' if lang == 'ru' else 'Хорз результат! Осетион дзырдтæ райсын кæн.' }}
-    {% else %}
-      {{ 'Хорошее начало. Попробуй ещё раз и запомни новые слова.' if lang == 'ru' else 'Хорз райсом. Нæуæгæй хъаз æмæ дзырдтæ зонын кæн.' }}
-    {% endif %}
-  </p>
-  <form action="{{ url_for('restart') }}" method="post">
-    <button class="primary-button" type="submit">{{ t.restart }} <span>↻</span></button>
+  <div class="finish scene"><div class="eyebrow">{{ names[s.active] }}</div>
+  <h1>{{ tr('Путешествие завершено!','Фæндаг фæцис!') }}</h1></div>
+  <div class="final-score">{{ g.correct * 10 }}<span> / {{ total * 10 }}</span></div>
+  <p>{{ tr('Верных ответов','Раст дзуæппытæ') }} · {{ g.correct }} / {{ total }} &nbsp; · &nbsp; {{ tr('Рекорд','Рекорд') }} · {{ s.best[s.active|string] }}</p>
+  {% if g.correct < total %}
+  <details>
+    <summary>{{ tr('Повторить слова','Дзырдтæ') }} ({{ total-g.correct }})</summary>
+    {% for r in g.rounds if r.selected != r.target %}
+    <div class="pair"><b lang="os">{{ items[r.target][0] }}</b><span lang="ru">{{ items[r.target][1] }}</span></div>
+    {% endfor %}
+  </details>
+  {% endif %}
+  {% if g.sync %}
+    <div class="sync">
+    <b>Рудзынг · {{ points }} / 3</b>
+    {% if g.sync == 'saved' %}<p>{{ tr('Результат сохранён','Результат бавæрд æрцыд') }}</p>
+    {% elif g.sync == 'pending' %}
+    <p>{{ tr('Войди в Рудзынг, чтобы сохранить результат.','Рудзынгмæ бацу.') }}</p>
+    <form method="post" action="{{ url_for('login') }}">
+      {{ tokens() }}
+      <input name="login" placeholder="Логин" aria-label="Логин" autocomplete="username" maxlength="256" required>
+      <input name="password" placeholder="Пароль" aria-label="Пароль" type="password" autocomplete="current-password" maxlength="1024" required>
+      <button class="primary-button">{{ tr('Войти','Бацу') }}</button>
+    </form>
+    {% if request.args.get('failed') %}<p role="alert">{{ 'Рудзынг недоступен' if request.args.failed=='network' else 'Проверь логин и пароль' }}</p>{% endif %}
+    <a href="{{ register }}" target="_blank" rel="noopener noreferrer">Регистрация ↗</a>
+    {% else %}<p>{{ tr('Нет подтверждения. Проверь результат на портале.','Результат порталыл фæкæс.') }}</p>{% endif %}
+    </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('restart') }}">
+    {{ tokens() }}
+    <input type="hidden" name="mid" value="{{ s.active }}">
+    <button class="primary-button">{{ tr('Пройти ещё раз','Нæуæгæй хъаз') }} {{ icon('arrow') }}</button>
   </form>
+  <a class="back" href="{{ url_for('index') }}">{{ icon('back') }} {{ tr('К маршрутам','Фæндæгтæм') }}</a>
 </section>
 {% endblock %}

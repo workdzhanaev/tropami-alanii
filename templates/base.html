@@ -1,23 +1,39 @@
+{% from "icons.html" import mark, icon %}
+{% macro tokens() -%}
+<input type="hidden" name="csrf" value="{{ s.csrf }}">
+<input type="hidden" name="revision" value="{{ s.revision }}">
+{%- endmacro %}
 <!doctype html>
-<html lang="{{ 'ru' if lang == 'ru' else 'os' }}">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{{ t.title }}{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ tr('Тропами Алании','Ирыстоны фæндагыл') }} · Alania Quest</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  <script defer src="{{ url_for('static',filename='controls.js') }}"></script>
 </head>
 <body>
-  <div class="page-shell">
-    <header class="topbar">
-      <a class="brand" href="{{ url_for('index', lang=lang) }}"><span class="brand-mark">✦</span> ALANIA QUEST</a>
-      <div class="language-switch">
-        <span>{{ t.language }}:</span>
-        <a class="{{ 'selected' if lang == 'ru' else '' }}" href="{{ url_for(request.endpoint or 'index', lang='ru') }}">РУ</a>
-        <a class="{{ 'selected' if lang == 'os' else '' }}" href="{{ url_for(request.endpoint or 'index', lang='os') }}">ИР</a>
-      </div>
-    </header>
-    <main>{% block content %}{% endblock %}</main>
-    <footer>{{ t.footer }}</footer>
-  </div>
+<div class="page-shell">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">{{ mark() }} ALANIA QUEST</a>
+    <button class="help" aria-haspopup="dialog" aria-label="{{ tr('Как играть','Хъазты нысантæ') }}">{{ icon('help') }} <span>{{ tr('Как играть','Хъазты нысантæ') }}</span></button>
+    <nav class="language-switch" aria-label="{{ tr('Язык','Æвзаг') }}">
+      {% for code, label in [('ru','РУ'),('os','ИР')] %}
+      <a lang="{{ code }}" {% if lang==code %}aria-current="true"{% endif %} href="{{ url_for(request.endpoint,lang=code) }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <dialog aria-labelledby="rules">
+    <form method="dialog"><button aria-label="{{ tr('Закрыть','Бахгæн') }}">{{ icon('x') }}</button></form>
+    <h2 id="rules">{{ tr('Как играть','Хъазты нысантæ') }}</h2>
+    <p>{{ tr('Выбери маршрут. На каждой остановке выбери один перевод из четырёх. За верный ответ получишь 10 очков.','Фæндаг равзар. Цыппар дзуаппæй иу раст у. Алы раст дзуаппæн — 10 баллы.') }}</p>
+    <p>{{ tr('Подсказка убирает два неверных варианта. Если пропустишь слово, увидишь перевод. После финиша можно повторить все трудные слова.','Æххуыс дыууæ дзуаппы сисы. Дзырд куы фæуадзай, уæд йæ тæлмац фендзынæ.') }}</p>
+    <p>{{ tr('На Рудзынге за прохождение без ошибок и подсказок получишь 3 балла. За 1–2 слова с ошибкой, пропуском или подсказкой — 2, за большее число — 1. Без верных ответов — 0.', 'Рудзынг · 0–3 баллы') }}</p>
+  </dialog>
+  {% if s.player %}<div class="account">Рудзынг · {{ s.player.name }} {% if s.player.points != none %} · ✦ {{ s.player.points }}{% endif %}</div>
+  {% elif s.warning %}<div class="account" role="alert">{{ tr('Нет связи с Рудзынгом. Можно играть локально.','Рудзынгимæ бастдзинад нæй.') }}</div>{% endif %}
+  <main>{% block content %}{% endblock %}</main>
+  <footer>{{ tr('Тропами Алании','Ирыстоны фæндагыл') }} {{ mark() }} {{ tr('Иронский диалект','Ирон æвзаг') }}</footer>
+</div>
 </body>
 </html>

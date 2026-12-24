@@ -1,23 +1,43 @@
 {% extends "base.html" %}
+{% from "icons.html" import badge %}
 {% block content %}
-<section class="hero">
+<section class="hero scene">
   <div class="hero-copy">
-    <div class="eyebrow">NORTH CAUCASUS · LANGUAGE ADVENTURE</div>
-    <h1>{{ t.title }}</h1>
-    <p class="subtitle">{{ t.subtitle }}</p>
-    <div class="hero-tags"><span>⛰ 5 {{ 'остановок' if lang == 'ru' else 'фæндæгты' }}</span><span>✦ 50 {{ 'баллов' if lang == 'ru' else 'баллы' }}</span><span>◉ RU / IR</span></div>
-  </div>
-  <div class="mountain-art" aria-hidden="true">
-    <div class="sun"></div><div class="peak peak-back"></div><div class="peak peak-mid"></div><div class="peak peak-front"></div>
-    <div class="trail"></div>
+    <h1>{{ tr('Тропами Алании','Ирыстоны фæндагыл') }}</h1>
+    <p>{{ tr('Путешествуй по Осетии и угадывай перевод слов на каждом шаге.','Ирыстон æмæ йæ дзырдтæ. Раст тæлмац равзар.') }}</p>
+    <form action="{{ url_for('start') }}" method="post">
+      {{ tokens() }}
+      <input type="hidden" name="mid" value="{{ s.active }}">
+      <button class="primary-button">
+        {% if g.index == total %}{{ tr('Мой результат','Мæ результат') }}
+        {% elif g.started %}{{ tr('Продолжить','Дарддæр') }} · {{ g.index + 1 }}/{{ total }}
+        {% else %}{{ tr('Начать путешествие','Райдайæм') }}{% endif %} {{ icon('arrow') }}
+      </button>
+    </form>
   </div>
 </section>
-<section class="intro-card">
-  <div class="intro-icon">🧭</div>
-  <div><h2>{{ t.rules_title }}</h2><p>{{ t.rules }}</p></div>
+<section class="route-menu">
+  <div class="section-title">
+    <h2>{{ tr('Выбери маршрут','Фæндаг равзар') }}</h2>
+    <div>{{ icon('flag') }}{{ total }} {{ tr('остановок','фарстайы') }} <i></i> {{ icon('cup') }}{{ total*10 }} {{ tr('очков','баллы') }}</div>
+  </div>
+  <nav class="routes" aria-label="{{ tr('Маршруты','Фæндæгтæ') }}">
+  {% for mid,name in names.items() %}
+    {% set m=missions[mid] %}
+    {% set saved=s.games.get(mid|string) %}
+    {% set topics=['Æрдз æмæ цæрæгойтæ','Хæдзар æмæ хæринæгтæ','Бинонтæ, нымæцтæ, рæстæг'] %}
+    <a class="route" {% if mid==s.active %}aria-current="true"{% endif %} href="{{ url_for('index',route=mid) }}">
+      {{ badge(m.scene) }}
+      <div>
+        <strong>{{ name }}</strong>
+        <span>{{ tr(m.description, topics[m.scene-1]) }}</span>
+        {% if saved and saved.started %}
+        <small>{{ tr('Пройдено','Фарстатæ') }} {{ saved.index }} / {{ m.tasks|length }}{% if mid|string in s.best %} · {{ tr('Рекорд','Рекорд') }} {{ s.best[mid|string] }}{% endif %}</small>
+        {% endif %}
+      </div>
+      <span class="radio">{{ icon('check') }}</span>
+    </a>
+  {% endfor %}
+  </nav>
 </section>
-<form action="{{ url_for('start') }}" method="post" class="start-form">
-  <input type="hidden" name="lang" value="{{ lang }}">
-  <button class="primary-button" type="submit">{{ t.start }} <span>→</span></button>
-</form>
 {% endblock %}
