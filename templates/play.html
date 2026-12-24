@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="game-topline">
+  <span class="eyebrow">{{ t.progress }} {{ question_index + 1 }} {{ t.of }} {{ total }}</span>
+  <span class="score-pill">✦ {{ t.points }}: {{ score }}</span>
+</div>
+<div class="progress-track"><div class="progress-fill" style="width: {{ ((question_index + 1) / total) * 100 }}%"></div></div>
+<section class="question-card">
+  <div class="location-label">⌖ {{ question.place[lang] }}</div>
+  <div class="question-number">0{{ question_index + 1 }}</div>
+  <h1>{{ question.question[lang] }}</h1>
+  <form action="{{ url_for('answer') }}" method="post">
+    <div class="options">
+      {% for option in question.options %}
+      <label class="option">
+        <input type="radio" name="option" value="{{ loop.index0 }}" required>
+        <span class="option-letter">{{ ["A", "B", "C", "D"][loop.index0] }}</span>
+        <span>{{ option[lang] }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <button class="primary-button" type="submit">{{ t.answer }} <span>→</span></button>
+  </form>
+</section>
+{% endblock %}
